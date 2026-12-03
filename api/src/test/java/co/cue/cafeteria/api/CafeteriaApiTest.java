@@ -57,6 +57,22 @@ class CafeteriaApiTest {
     }
 
     @Test
+    void elRangoDePrecioIncluyeLosLimites() {
+        cliente.get().uri("/api/productos/rango?min=3500&max=3500").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$[0].nombre").isEqualTo("Café americano");
+    }
+
+    @Test
+    void elResumenCuentaAlMenosLosSeisProductosDelMenu() {
+        cliente.get().uri("/api/productos/resumen").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.productos").value(Integer.class, n -> assertThat(n).isGreaterThanOrEqualTo(6));
+    }
+
+    @Test
     void elMenuInicialEstaCargado() {
         cliente.get().uri("/api/productos").exchange()
                 .expectStatus().isOk()
