@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import co.cue.cafeteria.comun.NoEncontradoException;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -102,6 +103,26 @@ class ProductoControllerTest {
                         .content("{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errores.cantidad").value("La cantidad es obligatoria"));
+
+        verifyNoInteractions(servicio);
+    }
+
+    @Test
+    void rangoDevuelveLosProductosDelServicio() throws Exception {
+        when(servicio.rango(3000, 5000)).thenReturn(List.of(
+                conId(new Producto("Café americano", Categoria.BEBIDA, 3500, 50), 1),
+                conId(new Producto("Croissant", Categoria.PANADERIA, 4500, 15), 5)));
+
+        mvc.perform(get("/api/productos/rango").param("min", "3000").param("max", "5000"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].precio").value(3500))
+                .andExpect(jsonPath("$[1].nombre").value("Croissant"));
+    }
+
+    @Test
+    void rangoSinMaximoResponde400() throws Exception {
+        mvc.perform(get("/api/productos/rango").param("min", "3000"))
+                .andExpect(status().isBadRequest());
 
         verifyNoInteractions(servicio);
     }

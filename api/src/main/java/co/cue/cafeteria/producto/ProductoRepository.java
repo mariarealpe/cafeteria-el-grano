@@ -12,6 +12,9 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
 
     boolean existsByNombreIgnoreCase(String nombre);
 
+    /** Between incluye los dos límites (SQL: precio between ? and ?). */
+    List<Producto> findByPrecioBetweenOrderByPrecio(int min, int max);
+
     /** Consulta escrita a mano en JPQL: se habla de clases y atributos, no de tablas. */
     @Query("select p from Producto p where p.stock <= :minimo order by p.stock, p.nombre")
     List<Producto> conStockBajo(@Param("minimo") int minimo);
